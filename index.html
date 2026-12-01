@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizTrack Business Manager</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1120;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#151f33;
+ padding:22px;
++9999
+ text-align:center;
+ border-bottom:2px solid #20c997;
+}
+header h1{margin:0;color:#20c997}
+header p{color:#aab5c5;margin-bottom:0}
+.container{padding:16px;max-width:650px;margin:auto}
+h2{color:#20c997}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.card{
+ background:#18243a;
+ padding:18px;
+ border-radius:12px;
+ margin-bottom:12px;
+}
+.card small{color:#aab5c5}
+.card h2{margin:12px 0 0}
+button{
+ background:#20c997;
+ color:#071b17;
+ border:0;
+ padding:13px;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.actions button{width:100%;margin-bottom:10px}
+input,select{
+ width:100%;
+ padding:13px;
+ margin:7px 0 13px;
+ border:1px solid #34445f;
+ border-radius:8px;
+ background:#101a2b;
+ color:white;
+}
+label{color:#cbd5e1}
+.section{display:none}
+.section.active{display:block}
+.back{background:#34445f;color:white;margin-bottom:15px}
+.entry{
+ background:#18243a;
+ padding:12px;
+ border-radius:9px;
+ margin:10px 0;
+ border-left:3px solid #20c997;
+}
+.green{color:#20c997}
+.red{color:#ff7070}
+footer{text-align:center;color:#718096;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>BizTrack</h1>
+<p>Smart Business Management System</p>
+</header>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+<h2>Business Dashboard</h2>
+
+<div class="actions">
+<button onclick="openPage('rice')">🌾 Rice Business</button>
+<button onclick="openPage('petrol')">⛽ Petrol Pump</button>
+</div>
+
+<div class="card">
+<small>Your Business Manager</small>
+<h2>Manage Your Business Smartly</h2>
+<p>Sales • Purchase • Stock • Expenses • Reports</p>
+</div>
+</div>
+
+<!-- RICE BUSINESS -->
+<div id="rice" class="section">
+<button class="back" onclick="goHome()">← Back Home</button>
+
+<h2>🌾 Rice Business</h2>
+
+<div class="grid">
+<div class="card">
+<small>Total Stock (KG)</small>
+<h2 id="stock">0</h2>
+</div>
+
+<div class="card">
+<small>Total Sales</small>
+<h2 id="sales">Rs 0</h2>
+</div>
+
+<div class="card">
+<small>Total Purchase</small>
+<h2 id="purchase">Rs 0</h2>
+</div>
+
+<div class="card">
+<small>Expenses</small>
+<h2 id="expenses">Rs 0</h2>
+</div>
+
+<div class="card">
+<small>Estimated Profit</small>
+<h2 id="profit" class="green">Rs 0</h2>
+</div>
+</div>
+
+<div class="actions">
+<button onclick="show('buy')">＋ Add Purchase</button>
+<button onclick="show('sell')">＋ Add Sale</button>
+<button onclick="show('expense')">＋ Add Expense</button>
+<button onclick="show('records')">📋 View Records</button>
+<button onclick="show('report')">📊 Business Report</button>
+</div>
+</div>
+
+<!-- PURCHASE -->
+<div id="buy" class="section">
+<button class="back" onclick="show('rice')">← Back</button>
+<h2>New Purchase</h2>
+
+<label>Rice Variety</label>
+<select id="buyType">
+<option>Super</option>
+<option>Dawar</option>
+<option>Gundro</option>
+<option>Other</option>
+</select>
+
+<label>Quantity (KG)</label>
+<input id="buyQty" type="number" placeholder="Enter quantity">
+
+<label>Rate per KG (Rs)</label>
+<input id="buyRate" type="number" placeholder="Enter rate">
+
+<button onclick="addPurchase()">Save Purchase</button>
+</div>
+
+<!-- SALE -->
+<div id="sell" class="section">
+<button class="back" onclick="show('rice')">← Back</button>
+<h2>New Sale</h2>
+
+<label>Customer Name</label>
+<input id="customer" placeholder="Customer name">
+
+<label>Rice Variety</label>
+<select id="sellType">
+<option>Super</option>
+<option>Dawar</option>
+<option>Gundro</option>
+<option>Other</option>
+</select>
+
+<label>Quantity (KG)</label>
+<input id="sellQty" type="number" placeholder="Enter quantity">
+
+<label>Rate per KG (Rs)</label>
+<input id="sellRate" type="number" placeholder="Enter rate">
+
+<button onclick="addSale()">Save Sale</button>
+</div>
+
+<!-- EXPENSE -->
+<div id="expense" class="section">
+<button class="back" onclick="show('rice')">← Back</button>
+<h2>New Expense</h2>
+
+<label>Expense Details</label>
+<input id="expName" placeholder="Transport, Labour etc.">
+
+<label>Amount (Rs)</label>
+<input id="expAmount" type="number" placeholder="Enter amount">
+
+<button onclick="addExpense()">Save Expense</button>
+</div>
+
+<!-- RECORDS -->
+<div id="records" class="section">
+<button class="back" onclick="show('rice')">← Back</button>
+<h2>Business Records</h2>
+<div id="recordList"></div>
+</div>
+
+<!-- REPORT -->
+<div id="report" class="section">
+<button class="back" onclick="show('rice')">← Back</button>
+<h2>Business Report</h2>
+<div class="card">
+<p>Total Purchase: <b id="rPurchase">Rs 0</b></p>
+<p>Total Sales: <b id="rSales">Rs 0</b></p>
+<p>Total Expenses: <b id="rExpenses">Rs 0</b></p>
+<p>Remaining Stock: <b id="rStock">0 KG</b></p>
+<h2 id="rProfit">Rs 0</h2>
+</div>
+</div>
+
+<!-- PETROL PUMP -->
+<div id="petrol" class="section">
+<button class="back" onclick="goHome()">← Back Home</button>
+<h2>⛽ Petrol Pump</h2>
+<div class="card">
+<h3>Petrol Pump Module</h3>
+<p>Petrol and Diesel stock management will be added in the next development stage.</p>
+</div>
+</div>
+
+</div>
+
+<footer>BizTrack © 2026 | Smart Management</footer>
+
+<script>
+
+let data=JSON.parse(localStorage.getItem("bizRice"))||{
+ stock:0,
+ stockCost:0,
+ sales:0,
+ purchase:0,
+ expenses:0,
+ profit:0,
+ records:[]
+};
+
+function save(){
+ localStorage.setItem("bizRice",JSON.stringify(data));
+ update();
+}
+
+function money(n){
+ return "Rs "+Number(n).toLocaleString("en-PK");
+}
+
+function openPage(id){
+ document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ update();
+}
+
+function show(id){openPage(id)}
+function goHome(){openPage("home")}
+
+function addPurchase(){
+ let qty=Number(document.getElementById("buyQty").value);
+ let rate=Number(document.getElementById("buyRate").value);
+ let type=document.getElementById("buyType").value;
+
+ if(qty<=0||rate<=0){alert("Enter valid quantity and rate");return;}
+
+ let total=qty*rate;
+ data.stock+=qty;
+ data.stockCost+=total;
+ data.purchase+=total;
+
+ data.records.unshift({
+ type:"Purchase",name:type,qty:qty,amount:total,date:new Date().toLocaleString()
+ });
+
+ save();
+ alert("Purchase saved successfully!");
+ document.getElementById("buyQty").value="";
+ document.getElementById("buyRate").value="";
+ show("rice");
+}
+
+function addSale(){
+ let qty=Number(document.getElementById("sellQty").value);
+ let rate=Number(document.getElementById("sellRate").value);
+ let customer=document.getElementById("customer").value;
+ let type=document.getElementById("sellType").value;
+
+ if(qty<=0||rate<=0){alert("Enter valid quantity and rate");return;}
+ if(qty>data.stock){alert("Not enough stock! Available: "+data.stock+" KG");return;}
+
+ let total=qty*rate;
+ let cost=data.stock>0?(data.stockCost/data.stock)*qty:0;
+
+ data.stock-=qty;
+ data.stockCost-=cost;
+ data.sales+=total;
+ data.profit+=total-cost;
+
+ data.records.unshift({
+ type:"Sale",name:type+" - "+customer,
+ qty:qty,amount:total,date:new Date().toLocaleString()
+ });
+
+ save();
+ alert("Sale saved successfully!");
+ document.getElementById("sellQty").value="";
+ document.getElementById("sellRate").value="";
+ document.getElementById("customer").value="";
+ show("rice");
+}
+
+function addExpense(){
+ let name=document.getElementById("expName").value;
+ let amount=Number(document.getElementById("expAmount").value);
+
+ if(!name||amount<=0){alert("Enter expense details");return;}
+
+ data.expenses+=amount;
+ data.profit-=amount;
+
+ data.records.unshift({
+ type:"Expense",name:name,qty:0,
+ amount:amount,date:new Date().toLocaleString()
+ });
+
+ save();
+ alert("Expense saved successfully!");
+ document.getElementById("expName").value="";
+ document.getElementById("expAmount").value="";
+ show("rice");
+}
+
+function update(){
+ document.getElementById("stock").innerText=data.stock.toLocaleString()+" KG";
+ document.getElementById("sales").innerText=money(data.sales);
+ document.getElementById("purchase").innerText=money(data.purchase);
+ document.getElementById("expenses").innerText=money(data.expenses);
+ document.getElementById("profit").innerText=money(data.profit);
+
+ document.getElementById("rPurchase").innerText=money(data.purchase);
+ document.getElementById("rSales").innerText=money(data.sales);
+ document.getElementById("rExpenses").innerText=money(data.expenses);
+ document.getElementById("rStock").innerText=data.stock+" KG";
+ document.getElementById("rProfit").innerText=money(data.profit);
+
+ let list=document.getElementById("recordList");
+ list.innerHTML="";
+
+ data.records.forEach(r=>{
+ let div=document.createElement("div");
+ div.className="entry";
+
+ let title=document.createElement("b");
+ title.textContent=r.type+" - "+r.name;
+
+ let detail=document.createElement("p");
+ detail.textContent="Quantity: "+r.qty+" KG | "+money(r.amount);
+
+ let date=document.createElement("small");
+ date.textContent=r.date;
+
+ div.append(title,detail,date);
+ list.appendChild(div);
+ });
+}
+
+update();
+
+</script>
+<section id="marketRates" class="card">
+<h2>🌾 Local Mandi Rates</h2>
+
+<label>Select Mandi</label>
+<select id="mandi">
+<option>Thul</option>
+<option>Jacobabad</option>
+<option>Shikarpur</option>
+</select>
+
+<label>Paddy Variety</label>
+<select id="variety">
+<option>Dawar</option>
+<option>Gundro</option>
+<option>Super</option>
+<option>IRRI-6</option>
+<option>IRRI-9</option>
+<option>Other</option>
+</select>
+
+<label>Rate per 40 KG (Rs.)</label>
+<input type="number" id="rate" placeholder="Enter today's rate">
+
+<button onclick="saveRate()">Save Mandi Rate</button>
+
+<div id="rateList"></div>
+</section>
+
+</body>
+</html>
+O
+
+<script>
+function saveRate(){
+ let variety=document.getElementById("variety").value;
+ let rate=document.getElementById("rate").value;
+
+ if(!rate || Number(rate)<=0){
+  alert("Please enter valid rate");
+  return;
+ }
+
+ let rates=JSON.parse(localStorage.getItem("mandiRates")||"[]");
+
+ rates.push({
+  variety:variety,
+  rate:Number(rate),
+  date:new Date().toLocaleDateString()
+ });
+
+ localStorage.setItem("mandiRates",JSON.stringify(rates));
+
+ document.getElementById("rate").value="";
+ showRates();
+ alert("Mandi Rate Saved Successfully!");
+}
+
+function showRates(){
+ let rates=JSON.parse(localStorage.getItem("mandiRates")||"[]");
+ let box=document.getElementById("rateList");
+
+ if(!box)return;
+
+ box.innerHTML=rates.map(r=>
+  `<p>${r.variety} — Rs. ${r.rate} / 40 KG — ${r.date}</p>`
+ ).join("");
+}
+
+showRates();
+</script>
+
+
+<script>
+function addPurchase(){
+
+ let variety=document.getElementById("buyType").value;
+ let qty=Number(document.getElementById("buyQty").value);
+ let rate=Number(document.getElementById("buyRate").value);
+
+ if(qty<=0 || rate<=0){
+  alert("Enter valid quantity and rate");
+  return;
+ }
+
+ let purchases=JSON.parse(localStorage.getItem("ricePurchases")||"[]");
+
+ purchases.push({
+  variety:variety,
+  quantity:qty,
+  rate:rate,
+  total:qty*rate,
+  date:new Date().toLocaleDateString()
+ });
+
+ localStorage.setItem("ricePurchases",JSON.stringify(purchases));
+
+ document.getElementById("buyQty").value="";
+ document.getElementById("buyRate").value="";
+
+ alert("Purchase Saved Successfully!");
+}
+</script>
+
+
+<script>
+function showPurchaseHistory(){
+
+ let purchases=JSON.parse(localStorage.getItem("ricePurchases")||"[]");
+
+ let box=document.getElementById("purchaseHistory");
+
+ if(!box){
+  box=document.createElement("div");
+  box.id="purchaseHistory";
+  document.getElementById("buy").appendChild(box);
+ }
+
+ let stock={};
+
+ purchases.forEach(p=>{
+  stock[p.variety]=(stock[p.variety]||0)+p.quantity;
+ });
+
+ let html="<h2>Purchase History</h2>";
+
+ purchases.forEach(p=>{
+  html+=`<p>${p.variety} | ${p.quantity} KG | Rs. ${p.total}</p>`;
+ });
+
+ html+="<h2>Total Rice Stock</h2>";
+
+ for(let variety in stock){
+  html+=`<p>${variety}: ${stock[variety]} KG</p>`;
+ }
+
+ box.innerHTML=html;
+}
+
+showPurchaseHistory();
+</script>
+
+
+<script>
+(function(){
+
+let section=document.createElement("section");
+section.style.cssText="padding:20px;margin:15px;background:#182536;color:white;border-radius:12px";
+
+section.innerHTML=`
+<h2>Rice Sale System</h2>
+
+<label>Rice Variety</label>
+<select id="saleVariety">
+<option>Super</option>
+<option>Dawar</option>
+<option>Gundro</option>
+<option>IRRI-6</option>
+<option>IRRI-9</option>
+</select>
+
+<br><br>
+<label>Quantity (KG)</label>
+<input id="saleQty" type="number" placeholder="Enter KG">
+
+<br><br>
+<label>Sale Rate Per KG</label>
+<input id="saleRate" type="number" placeholder="Enter rate">
+
+<br><br>
+<button id="saveSaleBtn">Save Sale</button>
+
+<h3 id="saleResult"></h3>
+<div id="saleHistory"></div>
+`;
+
+document.body.appendChild(section);
+
+document.getElementById("saveSaleBtn").onclick=function(){
+
+let variety=document.getElementById("saleVariety").value;
+let qty=Number(document.getElementById("saleQty").value);
+let rate=Number(document.getElementById("saleRate").value);
+
+let purchases=JSON.parse(localStorage.getItem("ricePurchases")||"[]");
+let sales=JSON.parse(localStorage.getItem("riceSales")||"[]");
+
+let stock=purchases
+.filter(p=>p.variety===variety)
+.reduce((sum,p)=>sum+p.quantity,0);
+
+stock-=sales
+.filter(s=>s.variety===variety)
+.reduce((sum,s)=>sum+s.quantity,0);
+
+if(qty<=0 || rate<=0){
+alert("Enter valid quantity and rate");
+return;
+}
+
+if(qty>stock){
+alert("Insufficient Stock! Available: "+stock+" KG");
+return;
+}
+
+let cost=purchases
+.filter(p=>p.variety===variety)
+.reduce((sum,p)=>sum+p.total,0);
+
+let purchasedQty=purchases
+.filter(p=>p.variety===variety)
+.reduce((sum,p)=>sum+p.quantity,0);
+
+let avgCost=purchasedQty>0?cost/purchasedQty:0;
+let total=qty*rate;
+let profit=qty*(rate-avgCost);
+
+sales.push({
+variety,quantity:qty,rate,total,profit,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("riceSales",JSON.stringify(sales));
+
+document.getElementById("saleQty").value="";
+document.getElementById("saleRate").value="";
+
+document.getElementById("saleResult").innerHTML=
+"Sale: Rs. "+total+"<br>Estimated Profit: Rs. "+profit.toFixed(2);
+
+alert("Sale Saved Successfully!");
+
+};
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+box.style.cssText="padding:20px;margin:15px;background:#182536;color:white;border-radius:12px";
+
+box.innerHTML=`
+<h2>Daily Expenses</h2>
+
+<input id="expenseName" placeholder="Expense Name">
+<br><br>
+<input id="expenseAmount" type="number" placeholder="Amount (Rs)">
+<br><br>
+<button id="saveExpense">Save Expense</button>
+
+<h3>Expense History</h3>
+<div id="expenseHistory"></div>
+`;
+
+document.body.appendChild(box);
+
+function showExpenses(){
+let data=JSON.parse(localStorage.getItem("riceExpenses")||"[]");
+let total=0;
+
+document.getElementById("expenseHistory").innerHTML=
+data.map(e=>{
+total+=e.amount;
+return `<p>${e.name} — Rs. ${e.amount}</p>`;
+}).join("")+
+`<h3>Total Expenses: Rs. ${total}</h3>`;
+}
+
+document.getElementById("saveExpense").onclick=function(){
+
+let name=document.getElementById("expenseName").value.trim();
+let amount=Number(document.getElementById("expenseAmount").value);
+
+if(!name || amount<=0){
+alert("Enter valid expense details");
+return;
+}
+
+let data=JSON.parse(localStorage.getItem("riceExpenses")||"[]");
+
+data.push({name,amount,date:new Date().toLocaleDateString()});
+
+localStorage.setItem("riceExpenses",JSON.stringify(data));
+
+document.getElementById("expenseName").value="";
+document.getElementById("expenseAmount").value="";
+
+showExpenses();
+alert("Expense Saved Successfully!");
+};
+
+showExpenses();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let dash=document.createElement("section");
+
+dash.style.cssText="padding:20px;margin:15px;background:#102d35;color:white;border-radius:15px";
+
+dash.innerHTML=`
+<h2>Business Summary</h2>
+<div id="businessReport"></div>
+<button id="refreshReport">Refresh Report</button>
+`;
+
+document.body.appendChild(dash);
+
+function updateReport(){
+
+let purchases=JSON.parse(localStorage.getItem("ricePurchases")||"[]");
+let sales=JSON.parse(localStorage.getItem("riceSales")||"[]");
+let expenses=JSON.parse(localStorage.getItem("riceExpenses")||"[]");
+
+let purchaseTotal=purchases.reduce((s,p)=>s+p.total,0);
+let saleTotal=sales.reduce((s,p)=>s+s.total,0);
+let saleProfit=sales.reduce((s,p)=>s+(p.profit||0),0);
+let expenseTotal=expenses.reduce((s,e)=>s+e.amount,0);
+
+let netProfit=saleProfit-expenseTotal;
+
+document.getElementById("businessReport").innerHTML=`
+<p>Total Purchase: Rs. ${purchaseTotal.toFixed(2)}</p>
+<p>Total Sales: Rs. ${saleTotal.toFixed(2)}</p>
+<p>Sales Profit: Rs. ${saleProfit.toFixed(2)}</p>
+<p>Total Expenses: Rs. ${expenseTotal.toFixed(2)}</p>
+<hr>
+<h2>Net Profit/Loss: Rs. ${netProfit.toFixed(2)}</h2>
+`;
+
+}
+
+document.getElementById("refreshReport").onclick=updateReport;
+
+updateReport();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#182536;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Customer Accounts</h2>
+
+<input id="customerName" placeholder="Customer Name">
+<br><br>
+
+<input id="customerPhone" placeholder="Mobile Number">
+<br><br>
+
+<button id="saveCustomer">Add Customer</button>
+
+<hr>
+
+<h3>Udhaar / Payment Entry</h3>
+
+<select id="customerSelect"></select>
+<br><br>
+
+<input id="customerAmount" type="number" placeholder="Amount Rs">
+<br><br>
+
+<select id="transactionType">
+<option value="credit">Udhaar Given</option>
+<option value="payment">Payment Received</option>
+</select>
+<br><br>
+
+<button id="saveTransaction">Save Transaction</button>
+
+<h3>Customer Accounts History</h3>
+<div id="customerHistory"></div>
+`;
+
+document.body.appendChild(box);
+
+function getCustomers(){
+return JSON.parse(localStorage.getItem("riceCustomers")||"[]");
+}
+
+function getTransactions(){
+return JSON.parse(localStorage.getItem("customerTransactions")||"[]");
+}
+
+function refreshCustomers(){
+
+let customers=getCustomers();
+
+document.getElementById("customerSelect").innerHTML=
+customers.map(c=>
+`<option value="${c.id}">${c.name}</option>`
+).join("");
+
+let history="";
+
+customers.forEach(c=>{
+
+let transactions=getTransactions().filter(t=>t.customerId===c.id);
+
+let balance=transactions.reduce((sum,t)=>
+sum+(t.type==="credit"?t.amount:-t.amount),0);
+
+history+=`
+<div style="padding:10px;border-bottom:1px solid #777">
+<h3>${c.name}</h3>
+<p>Phone: ${c.phone}</p>
+<p>Remaining Udhaar: Rs. ${balance}</p>
+${transactions.map(t=>
+`<p>${t.type}: Rs. ${t.amount}</p>`
+).join("")}
+</div>
+`;
+
+});
+
+document.getElementById("customerHistory").innerHTML=
+history||"No Customers Added";
+}
+
+document.getElementById("saveCustomer").onclick=function(){
+
+let name=document.getElementById("customerName").value.trim();
+let phone=document.getElementById("customerPhone").value.trim();
+
+if(!name){
+alert("Enter Customer Name");
+return;
+}
+
+let customers=getCustomers();
+
+customers.push({
+id:Date.now(),
+name:name,
+phone:phone
+});
+
+localStorage.setItem("riceCustomers",JSON.stringify(customers));
+
+document.getElementById("customerName").value="";
+document.getElementById("customerPhone").value="";
+
+refreshCustomers();
+
+alert("Customer Added Successfully!");
+};
+
+document.getElementById("saveTransaction").onclick=function(){
+
+let id=Number(document.getElementById("customerSelect").value);
+let amount=Number(document.getElementById("customerAmount").value);
+let type=document.getElementById("transactionType").value;
+
+if(!id || amount<=0){
+alert("Select Customer and Enter Amount");
+return;
+}
+
+let transactions=getTransactions();
+
+let balance=transactions
+.filter(t=>t.customerId===id)
+.reduce((sum,t)=>sum+(t.type==="credit"?t.amount:-t.amount),0);
+
+if(type==="payment" && amount>balance){
+alert("Payment cannot exceed remaining Udhaar");
+return;
+}
+
+transactions.push({
+customerId:id,
+amount:amount,
+type:type,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("customerTransactions",JSON.stringify(transactions));
+
+document.getElementById("customerAmount").value="";
+
+refreshCustomers();
+
+alert("Transaction Saved!");
+};
+
+refreshCustomers();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#182536;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Data Backup & Restore</h2>
+<p>Protect Your Business Records</p>
+
+<button id="downloadBackup">Download Full Backup</button>
+
+<br><br>
+
+<input type="file" id="restoreFile" accept=".json">
+
+<br><br>
+
+<button id="restoreBackup">Restore Backup</button>
+
+`;
+
+document.body.appendChild(box);
+
+let keys=[
+"mandiRates",
+"ricePurchases",
+"riceSales",
+"riceExpenses",
+"riceCustomers",
+"customerTransactions"
+];
+
+document.getElementById("downloadBackup").onclick=function(){
+
+let backup={};
+
+keys.forEach(k=>{
+backup[k]=JSON.parse(localStorage.getItem(k)||"[]");
+});
+
+let blob=new Blob(
+[JSON.stringify(backup,null,2)],
+{type:"application/json"}
+);
+
+let link=document.createElement("a");
+
+link.href=URL.createObjectURL(blob);
+link.download="BizTrack-Backup.json";
+link.click();
+
+URL.revokeObjectURL(link.href);
+
+alert("Backup Downloaded Successfully!");
+
+};
+
+document.getElementById("restoreBackup").onclick=function(){
+
+let file=document.getElementById("restoreFile").files[0];
+
+if(!file){
+alert("Select Backup File First");
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+try{
+
+let data=JSON.parse(e.target.result);
+
+if(!keys.some(k=>Array.isArray(data[k]))){
+throw new Error("Invalid backup");
+}
+
+if(!confirm("Restore backup? Current records may be replaced."))return;
+
+keys.forEach(k=>{
+if(Array.isArray(data[k])){
+localStorage.setItem(k,JSON.stringify(data[k]));
+}
+});
+
+alert("Backup Restored Successfully!");
+location.reload();
+
+}catch(error){
+alert("Invalid Backup File!");
+}
+
+};
+
+reader.readAsText(file);
+
+};
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#172b3d;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Petrol Pump Management</h2>
+
+<h3>Fuel Purchase</h3>
+
+<select id="fuelType">
+<option value="Petrol">Petrol</option>
+<option value="Diesel">Diesel</option>
+</select>
+
+<br><br>
+
+<input id="fuelQty" type="number" placeholder="Quantity (Litres)">
+
+<br><br>
+
+<input id="fuelRate" type="number" placeholder="Purchase Rate Per Litre">
+
+<br><br>
+
+<button id="saveFuelPurchase">Save Purchase</button>
+
+<hr>
+
+<h3>Available Fuel Stock</h3>
+<div id="fuelStock"></div>
+`;
+
+document.body.appendChild(box);
+
+function updateFuelStock(){
+
+let data=JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+
+let stock={Petrol:0,Diesel:0};
+
+data.forEach(p=>{
+stock[p.type]+=p.qty;
+});
+
+document.getElementById("fuelStock").innerHTML=`
+<p>Petrol: ${stock.Petrol} Litres</p>
+<p>Diesel: ${stock.Diesel} Litres</p>
+`;
+
+}
+
+document.getElementById("saveFuelPurchase").onclick=function(){
+
+let type=document.getElementById("fuelType").value;
+let qty=Number(document.getElementById("fuelQty").value);
+let rate=Number(document.getElementById("fuelRate").value);
+
+if(qty<=0 || rate<=0){
+alert("Enter valid quantity and rate");
+return;
+}
+
+let data=JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+
+data.push({
+type:type,
+qty:qty,
+rate:rate,
+total:qty*rate,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("fuelPurchases",JSON.stringify(data));
+
+document.getElementById("fuelQty").value="";
+document.getElementById("fuelRate").value="";
+
+updateFuelStock();
+
+alert("Fuel Purchase Saved Successfully!");
+
+};
+
+updateFuelStock();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#183b32;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Fuel Sale System</h2>
+
+<select id="fuelSaleType">
+<option value="Petrol">Petrol</option>
+<option value="Diesel">Diesel</option>
+</select>
+
+<br><br>
+
+<input id="fuelSaleQty" type="number" placeholder="Sale Litres">
+
+<br><br>
+
+<input id="fuelSaleRate" type="number" placeholder="Sale Rate Per Litre">
+
+<br><br>
+
+<button id="saveFuelSale">Save Fuel Sale</button>
+
+<h3 id="fuelSaleResult"></h3>
+
+<div id="fuelSaleHistory"></div>
+`;
+
+document.body.appendChild(box);
+
+function getPurchases(){
+return JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+}
+
+function getSales(){
+return JSON.parse(localStorage.getItem("fuelSales")||"[]");
+}
+
+document.getElementById("saveFuelSale").onclick=function(){
+
+let type=document.getElementById("fuelSaleType").value;
+let qty=Number(document.getElementById("fuelSaleQty").value);
+let rate=Number(document.getElementById("fuelSaleRate").value);
+
+let purchases=getPurchases();
+let sales=getSales();
+
+let stock=purchases
+.filter(p=>p.type===type)
+.reduce((s,p)=>s+p.qty,0);
+
+stock-=sales
+.filter(s=>s.type===type)
+.reduce((s,p)=>s+p.qty,0);
+
+if(qty<=0 || rate<=0){
+alert("Enter valid details");
+return;
+}
+
+if(qty>stock){
+alert("Insufficient Stock! Available: "+stock+" Litres");
+return;
+}
+
+let purchased=purchases.filter(p=>p.type===type);
+
+let totalQty=purchased.reduce((s,p)=>s+p.qty,0);
+let totalCost=purchased.reduce((s,p)=>s+p.total,0);
+
+let avgCost=totalQty?totalCost/totalQty:0;
+let total=qty*rate;
+let profit=qty*(rate-avgCost);
+
+sales.push({
+type,qty,rate,total,profit,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("fuelSales",JSON.stringify(sales));
+
+document.getElementById("fuelSaleQty").value="";
+document.getElementById("fuelSaleRate").value="";
+
+document.getElementById("fuelSaleResult").innerHTML=
+"Total Sale: Rs. "+total.toFixed(2)+
+"<br>Estimated Profit: Rs. "+profit.toFixed(2);
+
+alert
+
+cat >> index.html <<'EOF'
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#26364a;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Petrol Pump Dashboard</h2>
+<div id="fuelReport"></div>
+<button id="refreshFuelReport">Refresh Report</button>
+`;
+
+document.body.appendChild(box);
+
+function report(){
+
+let purchases=JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+let sales=JSON.parse(localStorage.getItem("fuelSales")||"[]");
+
+let petrolStock=0;
+let dieselStock=0;
+
+purchases.forEach(p=>{
+if(p.type==="Petrol") petrolStock+=p.qty;
+if(p.type==="Diesel") dieselStock+=p.qty;
+});
+
+sales.forEach(s=>{
+if(s.type==="Petrol") petrolStock-=s.qty;
+if(s.type==="Diesel") dieselStock-=s.qty;
+});
+
+let purchaseTotal=purchases.reduce((s,p)=>s+p.total,0);
+let saleTotal=sales.reduce((s,p)=>s+p.total,0);
+let profit=sales.reduce((s,p)=>s+p.profit,0);
+
+document.getElementById("fuelReport").innerHTML=`
+<p>Petrol Stock: ${petrolStock} Litres</p>
+<p>Diesel Stock: ${dieselStock} Litres</p>
+<p>Total Purchase: Rs. ${purchaseTotal}</p>
+<p>Total Sales: Rs. ${saleTotal}</p>
+<hr>
+<h2>Estimated Profit: Rs. ${profit.toFixed(2)}</h2>
+`;
+
+}
+
+document.getElementById("refreshFuelReport").onclick=report;
+
+report();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#303044;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Petrol Pump Expenses</h2>
+
+<input id="pumpExpenseName" placeholder="Expense Name">
+<br><br>
+
+<input id="pumpExpenseAmount" type="number" placeholder="Amount Rs">
+<br><br>
+
+<button id="savePumpExpense">Save Expense</button>
+
+<h3>Expense History</h3>
+<div id="pumpExpenseHistory"></div>
+`;
+
+document.body.appendChild(box);
+
+function showPumpExpenses(){
+
+let data=JSON.parse(localStorage.getItem("pumpExpenses")||"[]");
+
+let total=data.reduce((s,e)=>s+e.amount,0);
+
+document.getElementById("pumpExpenseHistory").innerHTML=
+data.map(e=>
+`<p>${e.name} — Rs. ${e.amount} — ${e.date}</p>`
+).join("")+
+`<h3>Total Expenses: Rs. ${total}</h3>`;
+
+}
+
+document.getElementById("savePumpExpense").onclick=function(){
+
+let name=document.getElementById("pumpExpenseName").value.trim();
+let amount=Number(document.getElementById("pumpExpenseAmount").value);
+
+if(!name || amount<=0){
+alert("Enter valid expense details");
+return;
+}
+
+let data=JSON.parse(localStorage.getItem("pumpExpenses")||"[]");
+
+data.push({
+name:name,
+amount:amount,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("pumpExpenses",JSON.stringify(data));
+
+document.getElementById("pumpExpenseName").value="";
+document.getElementById("pumpExpenseAmount").value="";
+
+showPumpExpenses();
+
+alert("Expense Saved Successfully!");
+
+};
+
+showPumpExpenses();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#123b35;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Petrol Pump Financial Report</h2>
+<div id="finalPumpReport"></div>
+<button id="updatePumpReport">Update Report</button>
+`;
+
+document.body.appendChild(box);
+
+function updateReport(){
+
+let purchases=JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+let sales=JSON.parse(localStorage.getItem("fuelSales")||"[]");
+let expenses=JSON.parse(localStorage.getItem("pumpExpenses")||"[]");
+
+let petrolProfit=sales
+.filter(s=>s.type==="Petrol")
+.reduce((sum,s)=>sum+(s.profit||0),0);
+
+let dieselProfit=sales
+.filter(s=>s.type==="Diesel")
+.reduce((sum,s)=>sum+(s.profit||0),0);
+
+let totalExpenses=expenses.reduce((sum,e)=>sum+e.amount,0);
+
+let totalProfit=petrolProfit+dieselProfit;
+let netProfit=totalProfit-totalExpenses;
+
+document.getElementById("finalPumpReport").innerHTML=`
+
+<p>Petrol Profit: Rs. ${petrolProfit.toFixed(2)}</p>
+
+<p>Diesel Profit: Rs. ${dieselProfit.toFixed(2)}</p>
+
+<p>Combined Fuel Profit: Rs. ${totalProfit.toFixed(2)}</p>
+
+<p>Total Expenses: Rs. ${totalExpenses.toFixed(2)}</p>
+
+<hr>
+
+<h2>Net Profit/Loss: Rs. ${netProfit.toFixed(2)}</h2>
+
+`;
+
+}
+
+document.getElementById("updatePumpReport").onclick=updateReport;
+
+updateReport();
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+let box=document.createElement("section");
+
+box.style.cssText="padding:20px;margin:15px;background:#243447;color:white;border-radius:15px";
+
+box.innerHTML=`
+<h2>Daily Closing Report</h2>
+<div id="dailyClosingReport"></div>
+<button id="makeDailyClosing">Generate Today's Report</button>
+`;
+
+document.body.appendChild(box);
+
+function closingReport(){
+
+let today=new Date().toLocaleDateString();
+
+let purchases=JSON.parse(localStorage.getItem("fuelPurchases")||"[]");
+let sales=JSON.parse(localStorage.getItem("fuelSales")||"[]");
+let expenses=JSON.parse(localStorage.getItem("pumpExpenses")||"[]");
+
+let todayPurchases=purchases.filter(p=>p.date===today);
+let todaySales=sales.filter(s=>s.date===today);
+let todayExpenses=expenses.filter(e=>e.date===today);
+
+let petrol=todaySales
+.filter(s=>s.type==="Petrol")
+.reduce((a,s)=>a+s.total,0);
+
+let diesel=todaySales
+.filter(s=>s.type==="Diesel")
+.reduce((a,s)=>a+s.total,0);
+
+let purchaseTotal=todayPurchases
+.reduce((a,p)=>a+p.total,0);
+
+let profit=todaySales
+.reduce((a,s)=>a+(s.profit||0),0);
+
+let expenseTotal=todayExpenses
+.reduce((a,e)=>a+e.amount,0);
+
+let net=profit-expenseTotal;
+
+document.getElementById("dailyClosingReport").innerHTML=`
+<p>Date: ${today}</p>
+<p>Petrol Sale: Rs. ${petrol}</p>
+<p>Diesel Sale: Rs. ${diesel}</p>
+<p>Total Purchase: Rs. ${purchaseTotal}</p>
+<p>Fuel Profit: Rs. ${profit.toFixed(2)}</p>
+<p>Today's Expenses: Rs. ${expenseTotal}</p>
+<hr>
+<h2>Net Profit/Loss: Rs. ${net.toFixed(2)}</h2>
+`;
+
+}
+
+document.getElementById("makeDailyClosing").onclick=closingReport;
+
+closingReport();
+
+})();
+</script>
+
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+background:#0b1220;
+color:#f1f5f9;
+font-family:Arial,sans-serif;
+margin:0;
+padding:15px;
+}
+
+section{
+background:#172337 !important;
+border:1px solid #293b55;
+border-radius:16px !important;
+padding:20px !important;
+margin:20px 0 !important;
+box-shadow:0 5px 20px rgba(0,0,0,.25);
+}
+
+h1,h2,h3{
+color:#38bdf8;
+}
+
+input,select{
+width:100%;
+padding:13px;
+border-radius:9px;
+border:1px solid #40516a;
+background:#0d1728;
+color:white;
+font-size:15px;
+margin-top:5px;
+}
+
+button{
+background:#0284c7;
+color:white;
+border:none;
+padding:13px 18px;
+border-radius:9px;
+font-size:15px;
+font-weight:bold;
+width:100%;
+margin-top:10px;
+cursor:pointer;
+}
+
+button:active{
+transform:scale(.98);
+}
+
+hr{
+border:0;
+border-top:1px solid #40516a;
+margin:20px 0;
+}
+
+p{
+line-height:1.7;
+}
+
+</style>
+
+
+<script>
+(function(){
+
+let nav=document.createElement("div");
+
+nav.style.cssText=`
+position:sticky;
+top:0;
+z-index:999;
+background:#0b1220;
+padding:12px;
+display:flex;
+gap:8px;
+overflow-x:auto;
+border-bottom:1px solid #38bdf8;
+`;
+
+let buttons=[
+["Home","Business Summary"],
+["Rice","Rice"],
+["Petrol","Petrol Pump"],
+["Expenses","Expenses"],
+["Reports","Report"],
+["Backup","Backup"]
+];
+
+buttons.forEach(item=>{
+
+let btn=document.createElement("button");
+
+btn.innerText=item[0];
+btn.style.cssText="min-width:85px;padding:10px;margin:0;";
+
+btn.onclick=function(){
+
+let headings=[...document.querySelectorAll("h1,h2,h3")];
+
+let target=headings.find(h=>
+h.innerText.toLowerCase().includes(item[1].toLowerCase())
+);
+
+if(target){
+target.scrollIntoView({behavior:"smooth",block:"start"});
+}else{
+alert(item[0]+" section not found");
+}
+
+};
+
+nav.appendChild(btn);
+
+});
+
+document.body.prepend(nav);
+
+})();
+</script>
+
+
+<script>
+(function(){
+
+const allKeys=[
+"mandiRates",
+"ricePurchases",
+"riceSales",
+"riceExpenses",
+"riceCustomers",
+"customerTransactions",
+"fuelPurchases",
+"fuelSales",
+"pumpExpenses"
+];
+
+document.getElementById("downloadBackup").onclick=function(){
+
+let backup={};
+
+allKeys.forEach(k=>{
+backup[k]=JSON.parse(localStorage.getItem(k)||"[]");
+});
+
+let blob=new Blob(
+[JSON.stringify(backup,null,2)],
+{type:"application/json"}
+);
+
+let link=document.createElement("a");
+link.href=URL.createObjectURL(blob);
+link.download="BizTrack-Full-Backup.json";
+link.click();
+
+setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+
+alert("Complete BizTrack Backup Created!");
+
+};
+
+document.getElementById("restoreBackup").onclick=function(){
+
+let file=document.getElementById("restoreFile").files[0];
+
+if(!file){
+alert("Select Backup File");
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+try{
+
+let data=JSON.parse(e.target.result);
+
+if(!allKeys.some(k=>Array.isArray(data[k]))){
+throw new Error("Invalid Backup");
+}
+
+if(!confirm("Restore all business records?"))return;
+
+allKeys.forEach(k=>{
+if(Array.isArray(data[k])){
+localStorage.setItem(k,JSON.stringify(data[k]));
+}
+});
+
+alert("Full Backup Restored!");
+location.reload();
+
+}catch(error){
+alert("Invalid Backup File!");
+}
+
+};
+
+reader.readAsText(file);
+
+};
+
+})();
+</script>
+
